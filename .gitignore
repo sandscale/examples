@@ -1,0 +1,7 @@
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.env
+use-cases/data-analysis/chart.png
+use-cases/headless-browser/shot.png

@@ -1,0 +1,17 @@
+{
+  "name": "sandscale-examples",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@ai-sdk/openai": "^4.0.134",
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@mastra/core": "^1.89.0",
+    "@sandscale/sdk": "1.0.0",
+    "ai": "^7.1.5",
+    "zod": "^4.6.7"
+  }
+}

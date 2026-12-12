@@ -1,0 +1,2 @@
+sandscale==1.0.0
+crewai>=1.0,<2

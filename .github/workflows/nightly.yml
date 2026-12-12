@@ -1,0 +1,64 @@
+name: nightly
+
+# Runs every example against production Sandscale each night, one at a time.
+# Needs the repository secret SANDSCALE_QA_API_KEY: an API key of a dedicated test organization.
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+    inputs:
+      example:
+        description: "Run one example (for example basics/quickstart); empty runs all"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      examples: ${{ steps.list.outputs.examples }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        env:
+          ONLY: ${{ inputs.example }}
+        run: |
+          all=$(scripts/list-examples.sh)
+          if [ -n "$ONLY" ]; then all=$(jq -c --arg p "$ONLY" 'map(select(.path == $p))' <<<"$all"); fi
+          echo "examples=$all" >> "$GITHUB_OUTPUT"
+
+  example:
+    needs: list
+    name: ${{ matrix.path }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: ${{ matrix.known_issue }}
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include: ${{ fromJSON(needs.list.outputs.examples) }}
+    env:
+      SANDSCALE_API_KEY: ${{ secrets.SANDSCALE_QA_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: npm ci
+      - run: pip install -r requirements.txt
+      - run: ./${{ matrix.path }}/test.sh

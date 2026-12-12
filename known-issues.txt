@@ -1,0 +1,5 @@
+# Examples that fail today because of a known Sandscale issue. The nightly run still runs them,
+# reports them, and does not turn red for them. Remove a line once the fix is live.
+# <example path> <reason>
+basics/stream-output output of a running command arrives only when the command ends (us1)
+basics/warm-pools a configured warm pool does not fill (us1)
