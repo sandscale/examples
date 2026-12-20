@@ -11,7 +11,9 @@ microVMs that start in about a second, where agents run code, tests, builds and 
 touching your machine.
 
 Every example is a small, complete program with a README that says what it shows, how to run it
-and what it prints. Every one runs against production Sandscale every night.
+and what it prints. A scheduled workflow is meant to run every one against production each night. Its recent nightly runs
+have failed (the last run of 2026-12-20 and the runs before it), so an example may not work today: check the badge above
+and [`known-issues.txt`](known-issues.txt).
 
 ## Run an example
 
