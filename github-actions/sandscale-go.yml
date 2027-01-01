@@ -1,0 +1,31 @@
+# Needs: a registered repository with the network set to Open web (Pro plan or higher).
+# Installs the Go version of go.mod and runs your tests.
+# Does not: cache modules or builds between jobs, or deploy.
+# Jobs have no Docker daemon (no container:, services: or Docker actions) and no cache between jobs.
+name: Go tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: go-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: [self-hosted, sandscale-box-2x4]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./...

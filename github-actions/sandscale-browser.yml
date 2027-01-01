@@ -1,0 +1,56 @@
+# Needs: a registered repository with the network set to Open web (Pro plan or higher).
+# Runs your Playwright tests in Chromium. Saves screenshots and the report as an artifact.
+# The job summary lists the screenshots and links the artifact. GitHub summaries cannot show local pictures.
+# Have your tests save screenshots under test-results/.
+# Does not: test Firefox or WebKit, cache the browser (it downloads every job) or compare pictures by itself.
+# Jobs have no Docker daemon (no container:, services: or Docker actions) and no cache between jobs.
+name: Browser tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: [self-hosted, sandscale-box-2x4]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: npm ci
+      # The sandbox reaches the web through a proxy. sudo drops the proxy variables, so tell apt.
+      - run: |
+          if [ -n "$HTTPS_PROXY" ]; then
+            printf 'Acquire::http::Proxy "%s";\nAcquire::https::Proxy "%s";\n' "$HTTPS_PROXY" "$HTTPS_PROXY" |
+              sudo tee /etc/apt/apt.conf.d/95proxy >/dev/null
+          fi
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --output=test-results
+      - uses: actions/upload-artifact@v7
+        id: screenshots
+        if: ${{ !cancelled() }}
+        with:
+          name: browser-test-results
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
+      - if: ${{ !cancelled() }}
+        env:
+          ARTIFACT_URL: ${{ steps.screenshots.outputs.artifact-url }}
+        run: |
+          {
+            echo "## Screenshots"
+            find test-results -name '*.png' 2>/dev/null | sort | sed 's/^/- /'
+            if [ -n "$ARTIFACT_URL" ]; then echo; echo "[Download the screenshots and report]($ARTIFACT_URL)"; fi
+          } >> "$GITHUB_STEP_SUMMARY"

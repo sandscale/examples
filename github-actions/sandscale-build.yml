@@ -1,0 +1,41 @@
+# Needs: a registered repository with the network set to Open web (Pro plan or higher).
+# A quick check on a small sandbox, then the build on a bigger one.
+# Both sizes must be allowed for the registered repository, and your plan must allow them.
+# Does not: pass files from one job to the next. Each job starts in a new, empty sandbox.
+# Jobs have no Docker daemon (no container:, services: or Docker actions) and no cache between jobs.
+name: Check and build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-and-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: [self-hosted, sandscale-box-1x2]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - run: npm run lint
+
+  build:
+    needs: check
+    runs-on: [self-hosted, sandscale-box-2x4]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
