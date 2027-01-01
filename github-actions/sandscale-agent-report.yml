@@ -2,9 +2,9 @@
 # It never checks out or runs code from the pull request, and it reads no files from it.
 # Do not add a checkout, an artifact download or a build step to this file.
 # GitHub runs this file only from your default branch.
-# Needs: a registered repository. The network GitHub hosts only is enough.
 # Does not: show logs or test names. The comment holds the result, the commit and a link.
 # It runs on the smallest sandbox, so each report counts a little sandbox time.
+# Network: GitHub only. Nothing else to allow.
 name: Sandscale agent report
 
 on:

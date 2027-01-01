@@ -1,8 +1,8 @@
-# Needs: a registered repository with the network set to Open web (Pro plan or higher).
 # A quick check on a small sandbox, then the build on a bigger one.
 # Both sizes must be allowed for the registered repository, and your plan must allow them.
 # Does not: pass files from one job to the next. Each job starts in a new, empty sandbox.
-# Jobs have no Docker daemon (no container:, services: or Docker actions) and no cache between jobs.
+# Jobs have no Docker (no container:, services: or Docker actions) and no cache between jobs.
+# Network: your organization's rules must allow the npm registry. The package registries are allowed unless an administrator turned them off.
 name: Check and build
 
 on:

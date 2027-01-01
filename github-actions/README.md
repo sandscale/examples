@@ -2,7 +2,7 @@
 
 Complete workflow files. Copy one into `.github/workflows/` of a repository that is registered for
 the Sandscale runner, and push it. The console fills in your size for you:
-[Sandboxes, GitHub Actions](https://cloud.sandscale.dev/sandboxes/github-actions).
+[GitHub Actions](https://cloud.sandscale.dev/github-actions).
 
 Status: these files have not yet run on a connected repository. Do not merge this folder until they have.
 
@@ -17,7 +17,7 @@ Status: these files have not yet run on a connected repository. Do not merge thi
 | `sandscale-browser.yml` | Playwright in Chromium, screenshots as an artifact |
 | `sandscale-agent-check.yml` and `sandscale-agent-report.yml` | build and test each pull request, then one comment with the result |
 
-Jobs have no Docker daemon and no cache of their own. Each file says at the top what it does not do.
+Jobs have no Docker and no cache of their own. They reach GitHub and what your organization allows for sandboxes; open web is not needed. Each file says at the top what it does not do.
 
 The files use `sandscale-box-2x4` (2 vCPU, 4 GiB). Change the label for another size.
 

@@ -1,7 +1,7 @@
-# Needs: a registered repository with the network set to Open web (Pro plan or higher).
 # Runs your tests with the Node.js 22 that is in the sandbox.
 # Does not: cache packages between jobs, test other Node.js versions or deploy.
-# Jobs have no Docker daemon (no container:, services: or Docker actions) and no cache between jobs.
+# Jobs have no Docker (no container:, services: or Docker actions) and no cache between jobs.
+# Network: your organization's rules must allow the npm registry. The package registries are allowed unless an administrator turned them off.
 name: Node tests
 
 on:

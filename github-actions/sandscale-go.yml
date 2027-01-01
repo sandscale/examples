@@ -1,7 +1,7 @@
-# Needs: a registered repository with the network set to Open web (Pro plan or higher).
 # Installs the Go version of go.mod and runs your tests.
 # Does not: cache modules or builds between jobs, or deploy.
-# Jobs have no Docker daemon (no container:, services: or Docker actions) and no cache between jobs.
+# Jobs have no Docker (no container:, services: or Docker actions) and no cache between jobs.
+# Network: your organization's rules must allow the Go module proxy. The package registries are allowed unless an administrator turned them off.
 name: Go tests
 
 on:
