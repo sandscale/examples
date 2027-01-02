@@ -2,7 +2,7 @@
 
 Complete workflow files. Copy one into `.github/workflows/` of a repository that is registered for
 the Sandscale runner, and push it. The console fills in your size for you:
-[GitHub Actions](https://cloud.sandscale.dev/github-actions).
+[Build hosts, GitHub Actions](https://cloud.sandscale.dev/build-hosts/github-actions).
 
 Status: these files have not yet run on a connected repository. Do not merge this folder until they have.
 

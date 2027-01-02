@@ -1,5 +1,5 @@
 # Splits your tests over 4 sandboxes. --shard works with Jest, Vitest and Playwright.
-# The repository must allow 4 jobs at once (the default). With fewer, the other shards wait.
+# Set Jobs at once to 4 or more for the repository (the default is 2). With fewer, the other shards wait.
 # A Free plan runs 3 boxes at once, so the fourth shard waits.
 # Does not: merge reports, or cost less. Each shard counts its own sandbox hours.
 # Jobs have no Docker (no container:, services: or Docker actions) and no cache between jobs.

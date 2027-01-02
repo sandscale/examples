@@ -3,7 +3,7 @@
 # Have your tests save screenshots under test-results/.
 # Does not: test Firefox or WebKit, cache the browser (it downloads every job) or compare pictures by itself.
 # Jobs have no Docker (no container:, services: or Docker actions) and no cache between jobs.
-# Network: your organization's rules must allow the npm registry, the Debian archive (apt) and the Playwright download host. The package registries are allowed unless an administrator turned them off.
+# Network: your organization's rules must allow the npm registry, the Debian archive (apt) and the host cdn.playwright.dev (an administrator adds it to the allowed hosts). The package registries are allowed unless an administrator turned them off.
 name: Browser tests
 
 on:
