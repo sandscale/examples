@@ -1,0 +1,44 @@
+# Installs Java 21 from Debian and runs your Maven wrapper (./mvnw).
+# Does not: install Maven or Gradle (commit the wrapper), cache dependencies or deploy.
+# Jobs have no Docker (no container:, services: or Docker actions) and no cache between jobs.
+# Network: your organization's rules must allow Maven Central and the Debian archive (apt). The package registries are allowed unless an administrator turned them off.
+name: Java tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: java-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: [self-hosted, sandscale-box-2x4]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: |
+          if [ -n "$HTTPS_PROXY" ]; then
+            printf 'Acquire::http::Proxy "%s";\nAcquire::https::Proxy "%s";\n' "$HTTPS_PROXY" "$HTTPS_PROXY" |
+              sudo tee /etc/apt/apt.conf.d/95proxy >/dev/null
+          fi
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends openjdk-21-jdk-headless
+      # Maven does not read the proxy variables, so pass the proxy to Java.
+      - run: |
+          p=${HTTPS_PROXY#http://}
+          p=${p%/}
+          if [ -n "$p" ]; then
+            h=${p%:*}
+            n=${p##*:}
+            echo "JAVA_TOOL_OPTIONS=-Daether.connector.http.useSystemProperties=true -Dhttp.proxyHost=$h -Dhttp.proxyPort=$n -Dhttps.proxyHost=$h -Dhttps.proxyPort=$n" >> "$GITHUB_ENV"
+          fi
+      - run: ./mvnw --batch-mode verify

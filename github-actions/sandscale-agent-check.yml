@@ -1,0 +1,31 @@
+# Untrusted half of the agent check: builds and tests a pull request in a sandbox.
+# It has a read only token and uses no secrets. Keep it that way.
+# The result is reported by sandscale-agent-report.yml.
+# Does not: protect your branch. A pull request can change this file and fake a pass, so keep reviews on.
+# Does not: review the code, comment by itself or merge.
+# Jobs have no Docker (no container:, services: or Docker actions) and no cache between jobs.
+# Network: your organization's rules must allow the npm registry. The package registries are allowed unless an administrator turned them off.
+name: Sandscale agent check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: [self-hosted, sandscale-box-2x4]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - run: npm run build --if-present
+      - run: npm test

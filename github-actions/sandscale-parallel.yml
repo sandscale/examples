@@ -1,0 +1,34 @@
+# Splits your tests over 4 sandboxes. --shard works with Jest, Vitest and Playwright.
+# Set Jobs at once to 4 or more for the repository (the default is 2). With fewer, the other shards wait.
+# A Free plan runs 3 boxes at once, so the fourth shard waits.
+# Does not: merge reports, or cost less. Each shard counts its own sandbox hours.
+# Jobs have no Docker (no container:, services: or Docker actions) and no cache between jobs.
+# Network: your organization's rules must allow the npm registry. The package registries are allowed unless an administrator turned them off.
+name: Parallel tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: parallel-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: [self-hosted, sandscale-box-2x4]
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - run: npm test -- --shard=${{ matrix.shard }}/4

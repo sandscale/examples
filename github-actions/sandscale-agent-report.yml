@@ -1,0 +1,57 @@
+# Trusted half of the agent check: writes one short comment with the result.
+# It never checks out or runs code from the pull request, and it reads no files from it.
+# Do not add a checkout, an artifact download or a build step to this file.
+# GitHub runs this file only from your default branch.
+# Does not: show logs or test names. The comment holds the result, the commit and a link.
+# It runs on the smallest sandbox, so each report counts a little sandbox time.
+# Network: GitHub only. Nothing else to allow.
+name: Sandscale agent report
+
+on:
+  workflow_run:
+    workflows: ["Sandscale agent check"]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: agent-report-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}
+
+jobs:
+  comment:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.path == '.github/workflows/sandscale-agent-check.yml' &&
+      github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: [self-hosted, sandscale-box-1x2]
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            const run = context.payload.workflow_run;
+            const { owner, repo } = context.repo;
+            const open = await github.paginate(github.rest.pulls.list, {
+              owner, repo, state: "open", head: `${run.head_repository.owner.login}:${run.head_branch}`,
+            });
+            const pr = open.find((p) => p.head.sha === run.head_sha);
+            if (!pr) return core.info("No open pull request has this commit. Nothing to report.");
+
+            const files = await github.paginate(github.rest.pulls.listFiles, { owner, repo, pull_number: pr.number });
+            const changesCi = files.some((f) => f.filename.startsWith(".github/") || (f.previous_filename || "").startsWith(".github/"));
+
+            const marker = "<!-- sandscale-agent-check -->";
+            const result = run.conclusion === "success" ? "passed" : "did not pass";
+            const body = [
+              marker,
+              `**Agent check ${result}** for commit ${run.head_sha.slice(0, 7)}. [See the run](${run.html_url}).`,
+              changesCi ? "This pull request changes files in .github, so it may have changed the check itself. Read those changes first." : "",
+              "The check ran code from the pull request. Treat its result as a hint, not as a review.",
+            ].filter(Boolean).join("\n\n");
+
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: pr.number });
+            const mine = comments.find((c) => c.user?.login === "github-actions[bot]" && c.body?.startsWith(marker));
+            if (mine) await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body });

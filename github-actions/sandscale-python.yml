@@ -1,0 +1,30 @@
+# Runs pytest with the Python 3.13 that is in the sandbox.
+# Does not: use actions/setup-python (it has no build for the sandbox's Debian), cache packages or deploy.
+# Jobs have no Docker (no container:, services: or Docker actions) and no cache between jobs.
+# Network: your organization's rules must allow the Python package index (PyPI). The package registries are allowed unless an administrator turned them off.
+name: Python tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: [self-hosted, sandscale-box-2x4]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -r requirements.txt pytest
+          .venv/bin/python -m pytest
